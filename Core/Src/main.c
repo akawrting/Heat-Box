@@ -76,7 +76,7 @@ uint32_t display_start_time = -10000;
 uint32_t last_sw1_time = 0;
 uint32_t last_sw2_time = 0;
 uint32_t last_sw3_time = 0;
-int16_t temp_count=100;
+int16_t temp_count=0;
 bool heater_state = 0;
 
 /* USER CODE END PV */
@@ -110,8 +110,8 @@ int main(void)
 	// DS18B20 setting
 	ow_init_t ow_init_struct;
 	ow_init_struct.tim_handle = &htim2;
-	ow_init_struct.gpio = OW_PIN_GPIO_Port;
-	ow_init_struct.pin = OW_PIN_Pin;
+	ow_init_struct.gpio = PA5_OW_GPIO_Port;
+	ow_init_struct.pin = PA5_OW_Pin;
 	ow_init_struct.tim_cb = ds18_tim_cb;
 	ow_init_struct.rom_id_filter = 0;        // 0 = Accept All, or use a value. (Available if OW_MAX_DEVICE > 1)
   /* USER CODE END 1 */
@@ -162,13 +162,13 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   char *relay_state = "OFF";
-
+  temp_count = HAL_GetTick();
   while (1)
   {
-	  temp_count++;
-	  if(temp_count>=100){
+
+	  if(HAL_GetTick() - temp_count >= 1000){
 		  real_temp = ds18b20_measureTemp(&ds18);
-		  temp_count = 0;
+		  temp_count = HAL_GetTick();
 
 	  }
 

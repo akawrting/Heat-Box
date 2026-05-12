@@ -57,8 +57,8 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define OW_PIN_Pin GPIO_PIN_5
-#define OW_PIN_GPIO_Port GPIOA
+#define PA5_OW_Pin GPIO_PIN_5
+#define PA5_OW_GPIO_Port GPIOA
 #define PA7_SW_TEMP_FIX_Pin GPIO_PIN_7
 #define PA7_SW_TEMP_FIX_GPIO_Port GPIOA
 #define PA7_SW_TEMP_FIX_EXTI_IRQn EXTI9_5_IRQn

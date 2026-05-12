@@ -18,6 +18,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "cmsis_os.h"
 #include "i2c.h"
 #include "spi.h"
 #include "tim.h"
@@ -33,26 +34,27 @@
 #include "ssd1306.h"
 #include "bitmap.h"
 #include "oled_control.h"
+#include "btn.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-typedef struct {
-	int n1;
-	int n2;
-	int n3;
-	int n4;
-	int digit_count;
-}temp_digit_t;
-
-temp_digit_t temp_fnd;
+//typedef struct {
+//	int n1;
+//	int n2;
+//	int n3;
+//	int n4;
+//	int digit_count;
+//}temp_digit_t;
+//
+//temp_digit_t temp_fnd;
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 
-#define BUTTON_DEBOUNCE 300
-#define SET_TEMP_DISPLAY_TIME 5000
+
+
 
 /* USER CODE END PD */
 
@@ -65,17 +67,17 @@ temp_digit_t temp_fnd;
 
 /* USER CODE BEGIN PV */
 
-ds18b20_t ds18;
-int16_t real_temp = 0;
+//ds18b20_t ds18;
+//int16_t real_temp = 0;
 int sw1_flag = 0;
 int sw2_flag = 0;
 int sw3_flag = 0;
-int8_t set_temp = 30;
-int8_t pre_set_temp = 30;
-uint32_t display_start_time = -10000;
-uint32_t last_sw1_time = 0;
-uint32_t last_sw2_time = 0;
-uint32_t last_sw3_time = 0;
+//int8_t set_temp = 30;
+//int8_t pre_set_temp = 30;
+//uint32_t display_start_time = -10000;
+//uint32_t last_sw1_time = 0;
+//uint32_t last_sw2_time = 0;
+//uint32_t last_sw3_time = 0;
 int16_t temp_count=0;
 bool heater_state = 0;
 
@@ -83,6 +85,7 @@ bool heater_state = 0;
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
+void MX_FREERTOS_Init(void);
 /* USER CODE BEGIN PFP */
 
 void ds18_tim_cb(TIM_HandleTypeDef *htim);
@@ -159,17 +162,26 @@ int main(void)
 
   /* USER CODE END 2 */
 
+  /* Init scheduler */
+  osKernelInitialize();  /* Call init function for freertos objects (in cmsis_os2.c) */
+  MX_FREERTOS_Init();
+
+  /* Start scheduler */
+  osKernelStart();
+
+  /* We should never get here as control is now taken by the scheduler */
+
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   char *relay_state = "OFF";
   temp_count = HAL_GetTick();
+  /*
   while (1)
   {
 
 	  if(HAL_GetTick() - temp_count >= 1000){
 		  real_temp = ds18b20_measureTemp(&ds18);
 		  temp_count = HAL_GetTick();
-
 	  }
 
 
@@ -237,14 +249,15 @@ int main(void)
 		  pre_set_temp = set_temp;
 		  ssd1306_stateDisplay(set_temp, relay_state);
 	  }
-	  sw3_flag = 0;
+	  sw3_flag = 0;*/
+
 
 
 
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-  }
+//  }
   /* USER CODE END 3 */
 }
 
@@ -293,7 +306,7 @@ void ds18_tim_cb(TIM_HandleTypeDef *htim)
     ow_callback(&ds18.ow);
 }
 
-void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+/*void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
     if(htim->Instance == TIM3)
     {
@@ -313,18 +326,21 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     		temp_fnd.digit_count = 0;
     	}
     }
-}
+}*/
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
 	if(GPIO_Pin == PB0_SW_TEMP_UP_Pin){
-		sw1_flag = 1;
+//		sw1_flag = 1;
+		btnFlagUp(0);
 	}
 	else if(GPIO_Pin == PB1_SW_TEMP_DOWN_Pin){
-		sw2_flag = 1;
+//		sw2_flag = 1;
+		btnFlagUp(1);
 	}
 	else if(GPIO_Pin == PA7_SW_TEMP_FIX_Pin){
-		sw3_flag = 1;
+//		sw3_flag = 1;
+		btnFlagUp(2);
 	}
 }
 
@@ -336,6 +352,45 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 //}
 
 /* USER CODE END 4 */
+
+/**
+  * @brief  Period elapsed callback in non blocking mode
+  * @note   This function is called  when TIM4 interrupt took place, inside
+  * HAL_TIM_IRQHandler(). It makes a direct call to HAL_IncTick() to increment
+  * a global variable "uwTick" used as application time base.
+  * @param  htim : TIM handle
+  * @retval None
+  */
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+  /* USER CODE BEGIN Callback 0 */
+	if(htim->Instance == TIM3)
+	{
+
+	//    	send_port(0xA4, 0b0001);
+		//divide temperature_show() because it hold ISR too long
+//		showEachDigit(temp_fnd.n1, temp_fnd.n2,
+//					  temp_fnd.n3, temp_fnd.n4, temp_fnd.digit_count);
+//		temp_fnd.digit_count++;
+//		if (real_temp < 99 && temp_fnd.digit_count >= 3){
+//			temp_fnd.digit_count = 0;
+//		}
+//		else if (real_temp < 999 && temp_fnd.digit_count >= 4){
+//			temp_fnd.digit_count = 0;
+//		}
+//		else if (temp_fnd.digit_count >=5) {
+//			temp_fnd.digit_count = 0;
+//		}
+	}
+  /* USER CODE END Callback 0 */
+  if (htim->Instance == TIM4)
+  {
+    HAL_IncTick();
+  }
+  /* USER CODE BEGIN Callback 1 */
+
+  /* USER CODE END Callback 1 */
+}
 
 /**
   * @brief  This function is executed in case of error occurrence.

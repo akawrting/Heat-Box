@@ -2,6 +2,8 @@
 #include "fnd_controller.h"
 #include "spi.h"
 
+temp_digit_t temp_fnd;
+
 uint8_t _LED_0F[29];
 
 typedef struct {

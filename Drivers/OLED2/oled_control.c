@@ -5,6 +5,11 @@
 #include "fonts.h"
 #include <stdio.h>
 
+
+int8_t set_temp = 30;
+int8_t pre_set_temp = 30;
+
+
 char tempStr[7];
 char setTempStr[7];
 

@@ -7,6 +7,8 @@
 
 #include "ds18b20_control.h"
 
+ds18b20_t ds18;
+
 int16_t ds18b20_measureTemp(ds18b20_t *handle){
 	int16_t temp_c;
 	int16_t real_temp;
